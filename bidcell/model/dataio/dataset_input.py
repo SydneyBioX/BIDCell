@@ -3,11 +3,9 @@ import os
 import random
 import re
 import sys
-import warnings
 
 import cv2
 import h5py
-import imgaug.augmenters as iaa
 import natsort
 import numpy as np
 import pandas as pd
@@ -15,8 +13,6 @@ import tifffile
 import torch
 import torch.utils.data as data
 from scipy.ndimage import rotate
-
-warnings.filterwarnings("ignore", category=np.VisibleDeprecationWarning)
 
 
 class DataProcessing(data.Dataset):
@@ -174,17 +170,17 @@ class DataProcessing(data.Dataset):
         if random_flip == 0:
             batch_flip = batch_raw * 1
         else:
-            batch_flip = iaa.Flipud(1.0)(images=batch_raw)
+            batch_flip = np.flip(batch_raw, axis=1)
 
         # Rotations
         if random_rotate == 0:
             batch_rotate = batch_flip * 1
         elif random_rotate == 1:
-            batch_rotate = iaa.Rot90(1, keep_size=True)(images=batch_flip)
+            batch_rotate = np.rot90(batch_flip, k=1, axes=(2, 1))
         elif random_rotate == 2:
-            batch_rotate = iaa.Rot90(2, keep_size=True)(images=batch_flip)
+            batch_rotate = np.rot90(batch_flip, k=2, axes=(2, 1))
         else:
-            batch_rotate = iaa.Rot90(3, keep_size=True)(images=batch_flip)
+            batch_rotate = np.rot90(batch_flip, k=3, axes=(2, 1))
 
         images_aug_array = np.array(batch_rotate)
 
